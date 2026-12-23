@@ -33,6 +33,14 @@ namespace KiteConnectTest
             Assert.ThrowsException<TokenException>(() => kite.GetPositions());
         }
 
+        [TestMethod]
+        public void TestSetToken()
+        {
+            Kite kite = new Kite("apikey");
+            kite.SetToken("pat_token");
+            Assert.ThrowsException<TokenException>(() => kite.GetPositions());
+        }
+
 
         [TestMethod]
         public void TestError()

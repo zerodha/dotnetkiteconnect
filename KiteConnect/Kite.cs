@@ -22,6 +22,7 @@ namespace KiteConnect
 
         private string _apiKey;
         private string _accessToken;
+        private string _token;
         private bool _enableLogging;
 
         private int _timeout;
@@ -97,6 +98,15 @@ namespace KiteConnect
         public void SetAccessToken(string AccessToken)
         {
             this._accessToken = AccessToken;
+        }
+
+        /// <summary>
+        /// Set the `Token` (Personal Access Token) for authentication.
+        /// </summary>
+        /// <param name="Token">Personal Access Token for the session.</param>
+        public void SetToken(string Token)
+        {
+            this._token = Token;
         }
 
         /// <summary>
@@ -1142,7 +1152,14 @@ namespace KiteConnect
             }
 
             Req.Headers.Add("X-Kite-Version", "3");
-            Req.Headers.Add("Authorization", "token " + _apiKey + ":" + _accessToken);
+            if (!String.IsNullOrEmpty(_token))
+            {
+                Req.Headers.Add("Authorization", "token " + _token);
+            }
+            else
+            {
+                Req.Headers.Add("Authorization", "token " + _apiKey + ":" + _accessToken);
+            }
 
             if (_enableLogging)
             {
