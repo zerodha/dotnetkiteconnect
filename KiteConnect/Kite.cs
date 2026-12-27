@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Collections;
 using System.Reflection;
@@ -378,20 +379,20 @@ namespace KiteConnect
             Utils.AddIfNotNull(param, "exchange", Exchange);
             Utils.AddIfNotNull(param, "tradingsymbol", TradingSymbol);
             Utils.AddIfNotNull(param, "transaction_type", TransactionType);
-            Utils.AddIfNotNull(param, "quantity", Quantity.ToString());
-            Utils.AddIfNotNull(param, "price", Price.ToString());
+            Utils.AddIfNotNull(param, "quantity", Quantity.ToString(CultureInfo.InvariantCulture));
+            Utils.AddIfNotNull(param, "price", Price?.ToString(CultureInfo.InvariantCulture));
             Utils.AddIfNotNull(param, "product", Product);
             Utils.AddIfNotNull(param, "order_type", OrderType);
             Utils.AddIfNotNull(param, "validity", Validity);
-            Utils.AddIfNotNull(param, "disclosed_quantity", DisclosedQuantity.ToString());
-            Utils.AddIfNotNull(param, "trigger_price", TriggerPrice.ToString());
+            Utils.AddIfNotNull(param, "disclosed_quantity", DisclosedQuantity?.ToString(CultureInfo.InvariantCulture));
+            Utils.AddIfNotNull(param, "trigger_price", TriggerPrice?.ToString(CultureInfo.InvariantCulture));
             Utils.AddIfNotNull(param, "variety", Variety);
             Utils.AddIfNotNull(param, "tag", Tag);
             Utils.AddIfNotNull(param, "validity_ttl", ValidityTTL.ToString());
             Utils.AddIfNotNull(param, "iceberg_legs", IcebergLegs.ToString());
-            Utils.AddIfNotNull(param, "iceberg_quantity", IcebergQuantity.ToString());
+            Utils.AddIfNotNull(param, "iceberg_quantity", IcebergQuantity?.ToString(CultureInfo.InvariantCulture));
             Utils.AddIfNotNull(param, "auction_number", AuctionNumber);
-            Utils.AddIfNotNull(param, "market_protection", MarketProtection.ToString());
+            Utils.AddIfNotNull(param, "market_protection", MarketProtection?.ToString(CultureInfo.InvariantCulture));
             Utils.AddIfNotNull(param, "algo_id", AlgoID);
             if (Autoslice)
                 param.Add("autoslice", "true");
@@ -439,15 +440,15 @@ namespace KiteConnect
             Utils.AddIfNotNull(param, "exchange", Exchange);
             Utils.AddIfNotNull(param, "tradingsymbol", TradingSymbol);
             Utils.AddIfNotNull(param, "transaction_type", TransactionType);
-            Utils.AddIfNotNull(param, "quantity", Quantity.ToString());
-            Utils.AddIfNotNull(param, "price", Price.ToString());
+            Utils.AddIfNotNull(param, "quantity", Quantity?.ToString(CultureInfo.InvariantCulture));
+            Utils.AddIfNotNull(param, "price", Price?.ToString(CultureInfo.InvariantCulture));
             Utils.AddIfNotNull(param, "product", Product);
             Utils.AddIfNotNull(param, "order_type", OrderType);
             Utils.AddIfNotNull(param, "validity", Validity);
-            Utils.AddIfNotNull(param, "disclosed_quantity", DisclosedQuantity.ToString());
-            Utils.AddIfNotNull(param, "trigger_price", TriggerPrice.ToString());
+            Utils.AddIfNotNull(param, "disclosed_quantity", DisclosedQuantity?.ToString(CultureInfo.InvariantCulture));
+            Utils.AddIfNotNull(param, "trigger_price", TriggerPrice?.ToString(CultureInfo.InvariantCulture));
             Utils.AddIfNotNull(param, "variety", Variety);
-            Utils.AddIfNotNull(param, "market_protection", MarketProtection.ToString());
+            Utils.AddIfNotNull(param, "market_protection", MarketProtection?.ToString(CultureInfo.InvariantCulture));
 
             return Put(Routes.Order.Modify, param);
         }
