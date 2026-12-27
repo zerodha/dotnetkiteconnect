@@ -12,8 +12,9 @@ namespace KiteConnect
     /// </summary>
     public class Ticker
     {
-        // If set to true will print extra debug information
+        // If set to true will write extra debug information
         private bool _debug = false;
+        private Action<string> _logWriter = Console.WriteLine;
 
         // Root domain for ticker. Can be changed with Root parameter in the constructor.
         private string _root = "wss://ws.kite.trade/";
@@ -161,6 +162,15 @@ namespace KiteConnect
             _timer = new System.Timers.Timer();
             _timer.Elapsed += _onTimerTick;
             _timer.Interval = 1000; // checks connection every second
+        }
+
+        /// <summary>
+        /// Sets the destination for debug logs without changing whether logging is enabled.
+        /// </summary>
+        /// <param name="writer">Callback invoked for each log message, or null to restore console output.</param>
+        public void SetLogWriter(Action<string> writer)
+        {
+            _logWriter = writer ?? Console.WriteLine;
         }
 
         private void _onError(string Message)
@@ -358,19 +368,19 @@ namespace KiteConnect
             {
                 if (Count == 1)
                 {
-                    if (_debug) Console.WriteLine(DateTime.Now.ToLocalTime() + " Heartbeat");
+                    if (_debug) _logWriter(DateTime.Now.ToLocalTime() + " Heartbeat");
                 }
                 else
                 {
                     int offset = 0;
                     ushort count = ReadShort(Data, ref offset); //number of packets
-                    if (_debug) Console.WriteLine("No of packets: " + count);
-                    if (_debug) Console.WriteLine("No of bytes: " + Count);
+                    if (_debug) _logWriter("No of packets: " + count);
+                    if (_debug) _logWriter("No of bytes: " + Count);
 
                     for (ushort i = 0; i < count; i++)
                     {
                         ushort length = ReadShort(Data, ref offset); // length of the packet
-                        if (_debug) Console.WriteLine("Packet Length " + length);
+                        if (_debug) _logWriter("Packet Length " + length);
                         Tick tick = new Tick();
                         if (length == 8) // ltp
                             tick = ReadLTP(Data, ref offset);
@@ -394,7 +404,7 @@ namespace KiteConnect
             else if (MessageType == "Text")
             {
                 string message = Encoding.UTF8.GetString(Data.Take(Count).ToArray());
-                if (_debug) Console.WriteLine("WebSocket Message: " + message);
+                if (_debug) _logWriter("WebSocket Message: " + message);
 
                 Dictionary<string, dynamic> messageDict = Utils.JsonDeserialize(message);
                 if (messageDict["type"] == "order")
@@ -423,7 +433,7 @@ namespace KiteConnect
                 if (_isReconnect)
                     Reconnect();
             }
-            if (_debug) Console.WriteLine(_timerTick);
+            if (_debug) _logWriter(_timerTick.ToString());
         }
 
         private void _onConnect()
@@ -488,7 +498,7 @@ namespace KiteConnect
                 _ws.Close(true);
                 Connect();
                 _timerTick = (int)Math.Min(Math.Pow(2, _retryCount) * _interval, 60);
-                if (_debug) Console.WriteLine("New interval " + _timerTick);
+                if (_debug) _logWriter("New interval " + _timerTick);
                 _timer.Start();
             }
         }
@@ -502,7 +512,7 @@ namespace KiteConnect
             if (Tokens.Length == 0) return;
 
             string msg = "{\"a\":\"subscribe\",\"v\":[" + String.Join(",", Tokens) + "]}";
-            if (_debug) Console.WriteLine(msg.Length);
+            if (_debug) _logWriter(msg.Length.ToString());
 
             if (IsConnected)
                 _ws.Send(msg);
@@ -520,7 +530,7 @@ namespace KiteConnect
             if (Tokens.Length == 0) return;
 
             string msg = "{\"a\":\"unsubscribe\",\"v\":[" + String.Join(",", Tokens) + "]}";
-            if (_debug) Console.WriteLine(msg);
+            if (_debug) _logWriter(msg);
 
             if (IsConnected)
                 _ws.Send(msg);
@@ -539,7 +549,7 @@ namespace KiteConnect
             if (Tokens.Length == 0) return;
 
             string msg = "{\"a\":\"mode\",\"v\":[\"" + Mode + "\", [" + String.Join(",", Tokens) + "]]}";
-            if (_debug) Console.WriteLine(msg);
+            if (_debug) _logWriter(msg);
 
             if (IsConnected)
                 _ws.Send(msg);
@@ -553,7 +563,7 @@ namespace KiteConnect
         /// </summary>
         public void ReSubscribe()
         {
-            if (_debug) Console.WriteLine("Resubscribing");
+            if (_debug) _logWriter("Resubscribing");
             UInt32[] all_tokens = _subscribedTokens.Keys.ToArray();
 
             UInt32[] ltp_tokens = all_tokens.Where(key => _subscribedTokens[key] == "ltp").ToArray();

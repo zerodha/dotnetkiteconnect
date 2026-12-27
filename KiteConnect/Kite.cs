@@ -23,6 +23,7 @@ namespace KiteConnect
         private string _apiKey;
         private string _accessToken;
         private bool _enableLogging;
+        private Action<string> _logWriter = Console.WriteLine;
 
         private int _timeout;
 
@@ -38,7 +39,7 @@ namespace KiteConnect
         /// Pre-login, this will default to None,but once you have obtained it, you should persist it in a database or session to pass 
         /// to the Kite Connect class initialisation for subsequent requests.</param>
         /// <param name="Root">API end point root. Unless you explicitly want to send API requests to a non-default endpoint, this can be ignored.</param>
-        /// <param name="Debug">If set to True, will serialise and print requests and responses to stdout.</param>
+        /// <param name="Debug">If set to True, will serialise and log requests and responses to the configured log writer (stdout by default).</param>
         /// <param name="Timeout">Time in milliseconds for which  the API client will wait for a request to complete before it fails</param>
         /// <param name="Proxy">To set proxy for http request. Should be an object of WebProxy.</param>
         /// <param name="Pool">Number of connections to server. Client will reuse the connections if they are alive.</param>
@@ -65,12 +66,21 @@ namespace KiteConnect
         }
 
         /// <summary>
-        /// Enabling logging prints HTTP request and response summaries to console
+        /// Enabling logging writes HTTP request and response summaries to the configured log writer.
         /// </summary>
         /// <param name="enableLogging">Set to true to enable logging</param>
         public void EnableLogging(bool enableLogging)
         {
             _enableLogging = enableLogging;
+        }
+
+        /// <summary>
+        /// Sets the destination for debug logs without changing whether logging is enabled.
+        /// </summary>
+        /// <param name="writer">Callback invoked for each log message, or null to restore console output.</param>
+        public void SetLogWriter(Action<string> writer)
+        {
+            _logWriter = writer ?? Console.WriteLine;
         }
 
         /// <summary>
@@ -1148,7 +1158,7 @@ namespace KiteConnect
             {
                 foreach (var header in Req.Headers)
                 {
-                    Console.WriteLine("DEBUG: " + header.Key + ": " + String.Join(",", header.Value.ToArray()));
+                    _logWriter("DEBUG: " + header.Key + ": " + String.Join(",", header.Value.ToArray()));
                 }
             }
         }
@@ -1202,7 +1212,7 @@ namespace KiteConnect
                 request.Method = new HttpMethod(Method);
                 AddExtraHeaders(ref request);
 
-                if (_enableLogging) Console.WriteLine("DEBUG: " + Method + " " + url + "\n" + requestBody);
+                if (_enableLogging) _logWriter("DEBUG: " + Method + " " + url + "\n" + requestBody);
 
                 request.Content = new StringContent(requestBody, Encoding.UTF8, json ? "application/json" : "application/x-www-form-urlencoded");
             }
@@ -1227,7 +1237,7 @@ namespace KiteConnect
 
                 request.RequestUri = new Uri(url);
                 request.Method = new HttpMethod(Method);
-                if (_enableLogging) Console.WriteLine("DEBUG: " + Method + " " + url);
+                if (_enableLogging) _logWriter("DEBUG: " + Method + " " + url);
                 AddExtraHeaders(ref request);
             }
 
@@ -1235,7 +1245,7 @@ namespace KiteConnect
             HttpStatusCode status = response.StatusCode;
 
             string responseBody = response.Content.ReadAsStringAsync().Result;
-            if (_enableLogging) Console.WriteLine("DEBUG: " + ((int)status) + " " + responseBody + "\n");
+            if (_enableLogging) _logWriter("DEBUG: " + ((int)status) + " " + responseBody + "\n");
 
             if (response.Content.Headers.ContentType.MediaType == MediaTypeNames.Application.Json)
             {
