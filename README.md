@@ -70,6 +70,20 @@ Console.WriteLine(holdings[0].AveragePrice);
 ```
 For more examples, take a look at [Program.cs](https://github.com/zerodhatech/dotnetkiteconnect/blob/kite3/KiteConnectSample/Program.cs) of **KiteConnect Sample** project in this repository.
 
+## Custom debug log output
+
+Debug logs are written to the console by default. To send them to another destination (for example, a WinForms application or a trace listener), set a per-client log writer:
+
+```csharp
+Kite kite = new Kite(MyAPIKey, Debug: true);
+kite.SetLogWriter(message => System.Diagnostics.Trace.WriteLine(message));
+
+Ticker ticker = new Ticker(MyAPIKey, MyAccessToken, Debug: true);
+ticker.SetLogWriter(message => System.Diagnostics.Trace.WriteLine(message));
+```
+
+The debug flag (or `EnableLogging` on `Kite`) still controls whether logs are emitted. Pass `null` to `SetLogWriter` to restore console output. The ticker may invoke the writer from background threads, so marshal any UI updates to the UI thread. Debug logs may contain sensitive request and response data; use them only with trusted log destinations.
+
 ## WebSocket live streaming data
 
 This library uses Events to get ticks. These events are non blocking and can be used without additional threads. Create event handlers and attach it to Ticker instance as shown in the example below.
