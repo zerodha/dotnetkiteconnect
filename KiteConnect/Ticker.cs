@@ -247,28 +247,16 @@ namespace KiteConnect
             tick.Low = ReadInt(b, ref offset) / divisor;
             tick.Open = ReadInt(b, ref offset) / divisor;
             tick.Close = ReadInt(b, ref offset) / divisor;
-            tick.Change = ReadInt(b, ref offset) / divisor;
+            // Consume the change field and calculate the signed difference in both modes.
+            ReadInt(b, ref offset);
+            tick.Change = tick.LastPrice - tick.Close;
             return tick;
         }
 
         private Tick ReadIndexFull(byte[] b, ref int offset)
         {
-            Tick tick = new Tick();
+            Tick tick = ReadIndexQuote(b, ref offset);
             tick.Mode = Constants.TickerMode.Full;
-            tick.InstrumentToken = ReadInt(b, ref offset);
-
-            decimal divisor = GetDivisor(tick.InstrumentToken);
-
-            tick.Tradable = (tick.InstrumentToken & 0xff) != 9;
-            tick.LastPrice = ReadInt(b, ref offset) / divisor;
-            tick.High = ReadInt(b, ref offset) / divisor;
-            tick.Low = ReadInt(b, ref offset) / divisor;
-            tick.Open = ReadInt(b, ref offset) / divisor;
-            tick.Close = ReadInt(b, ref offset) / divisor;
-            // ignore this int
-            ReadInt(b, ref offset);
-            // calculate the change based on existing values
-            tick.Change = tick.LastPrice - tick.Close;
             uint time = ReadInt(b, ref offset);
             tick.Timestamp = Utils.UnixToDateTime(time);
             return tick;
